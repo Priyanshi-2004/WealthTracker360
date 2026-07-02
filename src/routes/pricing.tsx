@@ -61,9 +61,11 @@ function Pricing() {
                 className={`mt-8 ${t.featured ? "bg-emerald text-emerald-foreground hover:bg-emerald/90" : ""}`}
                 variant={t.featured ? "default" : "outline"}
               >
-                <Link to={t.name === "Enterprise" ? "/contact" : "/auth"} search={t.name === "Enterprise" ? undefined : { mode: "signup" }}>
-                  {t.cta}
-                </Link>
+                {t.name === "Enterprise" ? (
+                  <Link to="/contact">{t.cta}</Link>
+                ) : (
+                  <Link to="/auth" search={{ mode: "signup" }}>{t.cta}</Link>
+                )}
               </Button>
             </div>
           ))}
