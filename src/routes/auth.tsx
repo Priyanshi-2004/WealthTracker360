@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +31,18 @@ function AuthPage() {
   const [tab, setTab] = useState<"signin" | "signup">(mode ?? "signin");
   const [loading, setLoading] = useState(false);
 
+  // Handle email confirmation / OAuth callback tokens in the URL hash
   useEffect(() => {
+    const hash = window.location.hash;
+    if (hash && (hash.includes("access_token") || hash.includes("type=recovery"))) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) {
+          window.history.replaceState(null, "", window.location.pathname);
+          navigate({ to: "/dashboard", replace: true });
+        }
+      });
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/dashboard", replace: true });
     });
@@ -60,14 +70,13 @@ function AuthPage() {
       email: String(f.get("email")),
       password: String(f.get("password")),
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: `${window.location.origin}/auth`,
         data: { full_name: String(f.get("full_name") ?? "") },
       },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created — check your inbox to confirm.");
-    navigate({ to: "/onboarding", replace: true });
+    toast.success("Check your inbox — click the confirmation link to activate your account.");
   };
 
   const forgot = async () => {
@@ -77,21 +86,22 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) toast.error(error.message);
-    else toast.success("Password reset link sent");
+    else toast.success("Password reset link sent — check your inbox.");
   };
 
   const google = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
     });
-    if (result.error) {
+    if (error) {
       setLoading(false);
-      toast.error(result.error.message ?? "Google sign-in failed");
-      return;
+      toast.error(error.message ?? "Google sign-in failed");
     }
-    if (result.redirected) return;
-    navigate({ to: "/dashboard", replace: true });
+    // Supabase redirects the browser — no further action needed
   };
 
   return (
@@ -103,6 +113,7 @@ function AuthPage() {
           </span>
           WealthTracker <span className="text-emerald">360</span>
         </Link>
+
         <div className="glass-card p-6 sm:p-8">
           <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
             <TabsList className="grid w-full grid-cols-2">
@@ -115,11 +126,19 @@ function AuthPage() {
                 <Field name="email" label="Email" type="email" />
                 <Field name="password" label="Password" type="password" />
                 <div className="flex justify-end">
-                  <button type="button" onClick={forgot} className="text-xs text-muted-foreground hover:text-foreground">
+                  <button
+                    type="button"
+                    onClick={forgot}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
                     Forgot password?
                   </button>
                 </div>
-                <Button type="submit" disabled={loading} className="w-full bg-emerald text-emerald-foreground hover:bg-emerald/90">
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-emerald text-emerald-foreground hover:bg-emerald/90"
+                >
                   {loading ? "Signing in…" : "Sign in"}
                 </Button>
               </form>
@@ -130,7 +149,11 @@ function AuthPage() {
                 <Field name="full_name" label="Full name" />
                 <Field name="email" label="Email" type="email" />
                 <Field name="password" label="Password" type="password" minLength={8} />
-                <Button type="submit" disabled={loading} className="w-full bg-emerald text-emerald-foreground hover:bg-emerald/90">
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-emerald text-emerald-foreground hover:bg-emerald/90"
+                >
                   {loading ? "Creating…" : "Create account"}
                 </Button>
               </form>
@@ -143,12 +166,20 @@ function AuthPage() {
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <Button variant="outline" className="w-full" onClick={google} disabled={loading}>
-            <GoogleIcon /> Continue with Google
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={google}
+            disabled={loading}
+          >
+            <GoogleIcon />
+            Continue with Google
           </Button>
         </div>
+
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          By continuing you agree to our <Link to="/terms" className="underline">Terms</Link> and{" "}
+          By continuing you agree to our{" "}
+          <Link to="/terms" className="underline">Terms</Link> and{" "}
           <Link to="/privacy" className="underline">Privacy Policy</Link>.
         </p>
       </div>
@@ -156,11 +187,29 @@ function AuthPage() {
   );
 }
 
-function Field({ name, label, type = "text", minLength }: { name: string; label: string; type?: string; minLength?: number }) {
+function Field({
+  name,
+  label,
+  type = "text",
+  minLength,
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  minLength?: number;
+}) {
   return (
     <div>
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} required minLength={minLength} maxLength={200} className="mt-1.5" />
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        required
+        minLength={minLength}
+        maxLength={200}
+        className="mt-1.5"
+      />
     </div>
   );
 }

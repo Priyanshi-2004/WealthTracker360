@@ -18,6 +18,9 @@ export type Database = {
         Row: {
           account_number: string | null
           account_type: string | null
+          advisor_commission: number | null
+          advisor_id: string | null
+          advisor_notes: string | null
           balance: number
           bank_name: string
           created_at: string
@@ -31,6 +34,9 @@ export type Database = {
         Insert: {
           account_number?: string | null
           account_type?: string | null
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           balance?: number
           bank_name: string
           created_at?: string
@@ -44,6 +50,9 @@ export type Database = {
         Update: {
           account_number?: string | null
           account_type?: string | null
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           balance?: number
           bank_name?: string
           created_at?: string
@@ -60,6 +69,13 @@ export type Database = {
             columns: ["family_id"]
             isOneToOne: false
             referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_accounts_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "professional_contacts"
             referencedColumns: ["id"]
           },
         ]
@@ -328,6 +344,9 @@ export type Database = {
       }
       insurance_policies: {
         Row: {
+          advisor_commission: number | null
+          advisor_id: string | null
+          advisor_notes: string | null
           created_at: string
           family_id: string | null
           id: string
@@ -347,6 +366,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           family_id?: string | null
           id?: string
@@ -366,6 +388,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           family_id?: string | null
           id?: string
@@ -392,10 +417,20 @@ export type Database = {
             referencedRelation: "families"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "insurance_policies_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "professional_contacts"
+            referencedColumns: ["id"]
+          },
         ]
       }
       investments: {
         Row: {
+          advisor_commission: number | null
+          advisor_id: string | null
+          advisor_notes: string | null
           average_price: number | null
           created_at: string
           current_price: number | null
@@ -418,6 +453,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           average_price?: number | null
           created_at?: string
           current_price?: number | null
@@ -440,6 +478,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           average_price?: number | null
           created_at?: string
           current_price?: number | null
@@ -469,10 +510,20 @@ export type Database = {
             referencedRelation: "families"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "investments_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "professional_contacts"
+            referencedColumns: ["id"]
+          },
         ]
       }
       loans: {
         Row: {
+          advisor_commission: number | null
+          advisor_id: string | null
+          advisor_notes: string | null
           created_at: string
           emi: number
           family_id: string | null
@@ -490,6 +541,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           emi?: number
           family_id?: string | null
@@ -507,6 +561,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           emi?: number
           family_id?: string | null
@@ -526,6 +583,69 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "loans_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loans_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "professional_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_contacts: {
+        Row: {
+          id: string
+          user_id: string
+          family_id: string | null
+          name: string
+          profession: string
+          company_name: string | null
+          phone: string | null
+          email: string | null
+          address: string | null
+          registration_number: string | null
+          notes: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          family_id?: string | null
+          name: string
+          profession: string
+          company_name?: string | null
+          phone?: string | null
+          email?: string | null
+          address?: string | null
+          registration_number?: string | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          family_id?: string | null
+          name?: string
+          profession?: string
+          company_name?: string | null
+          phone?: string | null
+          email?: string | null
+          address?: string | null
+          registration_number?: string | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_contacts_family_id_fkey"
             columns: ["family_id"]
             isOneToOne: false
             referencedRelation: "families"
@@ -608,6 +728,9 @@ export type Database = {
       properties: {
         Row: {
           address: string | null
+          advisor_commission: number | null
+          advisor_id: string | null
+          advisor_notes: string | null
           created_at: string
           current_value: number
           family_id: string | null
@@ -624,6 +747,9 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           current_value?: number
           family_id?: string | null
@@ -640,6 +766,9 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          advisor_commission?: number | null
+          advisor_id?: string | null
+          advisor_notes?: string | null
           created_at?: string
           current_value?: number
           family_id?: string | null
@@ -660,6 +789,13 @@ export type Database = {
             columns: ["family_id"]
             isOneToOne: false
             referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "professional_contacts"
             referencedColumns: ["id"]
           },
         ]

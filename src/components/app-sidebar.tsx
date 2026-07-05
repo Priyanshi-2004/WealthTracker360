@@ -2,7 +2,7 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard, LineChart, Shield, Home, Car, Landmark,
   Receipt, Target, Users, FolderLock, FileBarChart, Bell, Settings,
-  Wallet2, LogOut, PiggyBank,
+  Wallet2, LogOut, PiggyBank, UserCheck,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -26,6 +26,7 @@ const wealth = [
 
 const manage = [
   { to: "/family", label: "Family", icon: Users },
+  { to: "/contacts", label: "Pro Contacts", icon: UserCheck },
   { to: "/documents", label: "Documents", icon: FolderLock },
   { to: "/reports", label: "Reports", icon: FileBarChart },
   { to: "/notifications", label: "Notifications", icon: Bell },

@@ -1,5 +1,6 @@
-import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -21,8 +22,19 @@ function AuthedShell() {
   const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
 
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ["notifications_count"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("*", { count: "exact", head: true })
+        .is("read_at", null);
+      return count ?? 0;
+    },
+    refetchInterval: 60000,
+  });
+
   useEffect(() => {
-    // Ensure profile has an account_type; if not, push to onboarding
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
@@ -46,8 +58,15 @@ function AuthedShell() {
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border/60 bg-background/70 px-3 backdrop-blur">
             <SidebarTrigger />
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" aria-label="Notifications">
-                <Bell className="h-4 w-4" />
+              <Button variant="ghost" size="icon" aria-label="Notifications" asChild>
+                <Link to="/notifications" className="relative">
+                  <Bell className="h-4 w-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald text-[10px] font-bold text-white">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </Link>
               </Button>
               <ThemeToggle />
             </div>
